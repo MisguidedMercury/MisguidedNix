@@ -1,0 +1,6 @@
+# This is the lock file: both machines install Arch packages exactly as they
+# were on this date. `misguided upgrade` moves it forward and commits it.
+#
+# To follow the newest packages instead, replace the line with:
+#   Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://archive.archlinux.org/repos/2026/12/20/$repo/os/$arch

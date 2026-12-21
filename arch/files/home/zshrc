@@ -1,0 +1,77 @@
+# Managed by decman (arch/files/home/zshrc)
+
+# oh-my-zsh; the prompt is Starship, so no theme
+ZSH=/usr/share/oh-my-zsh
+ZSH_CACHE_DIR=~/.cache/oh-my-zsh
+ZSH_THEME=""
+DISABLE_AUTO_UPDATE=true
+plugins=(git sudo extract colored-man-pages copypath dirhistory rust flutter gh)
+[[ -d $ZSH_CACHE_DIR ]] || mkdir -p $ZSH_CACHE_DIR
+source $ZSH/oh-my-zsh.sh
+
+HISTFILE=~/.local/share/zsh/history
+HISTSIZE=10000
+SAVEHIST=10000
+[[ -d ${HISTFILE:h} ]] || mkdir -p ${HISTFILE:h}
+setopt HIST_IGNORE_DUPS SHARE_HISTORY
+
+# Files
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -l --icons --git --group-directories-first'
+alias la='eza -la --icons --git --group-directories-first'
+alias lt='eza --tree --level=2 --icons'
+alias cat='bat --paging=never'
+
+# System (files/bin/misguided)
+alias update='misguided update'     # pull this repo and apply it
+alias upgrade='misguided upgrade'   # move to newer packages, apply, share with the other machine
+alias rebuild-test='misguided check'
+alias cleanup='sudo paccache -rk3'
+alias psearch='pacman -Ss'
+alias archcfg='cd ~/Projects/MisguidedNix/arch'
+alias archedit='zeditor ~/Projects/MisguidedNix'
+
+# Git
+alias gs='git status'
+alias ga='git add .'
+alias gc='git commit -m'
+alias gp='git push'
+alias gl='git pull'
+alias gd='git diff'
+alias glog='git log --oneline --graph --decorate'
+
+# Editor
+alias zed='zeditor'
+alias e='zeditor'
+
+# Rust
+alias cb='cargo build'
+alias cr='cargo run'
+alias ct='cargo test'
+alias ccl='cargo clippy --all-targets'
+alias cf='cargo fmt'
+
+# Flutter
+alias fdoc='flutter doctor -v'
+alias fpg='flutter pub get'
+alias frun='flutter run'
+alias fclean='flutter clean && flutter pub get'
+
+# Denial
+alias dctl='denialctl'
+alias denial-restore='denialctl ui restore' # back to the packaged shell if Settings won't open
+alias dplug='denial-plugins'
+alias denial-dev='cd ~/Projects/Denial'
+
+# Misc
+alias projects='cd ~/Projects'
+alias ff='fastfetch'
+alias ports='ss -tulpn'
+alias myip='curl -s https://ifconfig.me && echo'
+
+source <(fzf --zsh)
+eval "$(zoxide init zsh)"
+eval "$(direnv hook zsh)"
+eval "$(starship init zsh)"
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh # must be last

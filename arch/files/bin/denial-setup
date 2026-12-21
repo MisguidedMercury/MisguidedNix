@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Clones the Denial sources into ~/Projects/Denial for work in Zed.
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: denial-setup [--fork]
+
+Clones Denial, its plugins, apps and Droidloom into ~/Projects/Denial, and adds
+a git-ignored .zed/settings.json for the Rust workspace.
+
+  --fork   also fork each repository to your GitHub account (gh) and add it as
+           the `fork` remote. Denial takes no pull requests: push work to your
+           fork and link the branch in a GitHub issue.
+USAGE
+}
+
+fork=0
+case "${1:-}" in
+  --fork) fork=1 ;;
+  -h | --help) usage; exit 0 ;;
+  "") ;;
+  *) usage >&2; exit 1 ;;
+esac
+
+root="$HOME/Projects/Denial"
+mkdir -p "$root"
+
+for name in denial denial-plugins denial-apps droidloom; do
+  if [ -d "$root/$name/.git" ]; then
+    echo "==> $name already cloned, skipping"
+  else
+    echo "==> Cloning denialwm/$name"
+    git clone "https://github.com/denialwm/$name.git" "$root/$name"
+  fi
+  if [ "$fork" = 1 ]; then
+    (cd "$root/$name" && gh repo fork "denialwm/$name" --remote --remote-name fork --clone=false) || true
+  fi
+done
+
+# rust-analyzer: the Cargo workspace is compositor/, built with the `flutter` feature.
+if [ ! -e "$root/denial/.zed/settings.json" ]; then
+  mkdir -p "$root/denial/.zed"
+  cat > "$root/denial/.zed/settings.json" <<'JSON'
+{
+  "lsp": {
+    "rust-analyzer": {
+      "initialization_options": {
+        "linkedProjects": ["compositor/Cargo.toml"],
+        "cargo": { "features": ["flutter"] },
+        "check": { "command": "clippy" }
+      }
+    }
+  }
+}
+JSON
+fi
+exclude="$root/denial/.git/info/exclude"
+grep -qxF ".zed/" "$exclude" 2>/dev/null || echo ".zed/" >> "$exclude"
+
+cat <<DONE
+
+Done. Open it with:  zeditor $root/denial
+Build:   cd $root/denial && tools/denial-pc bootstrap && tools/denial-pc build
+Plugins: denial-plugins (see docs/PLUGIN_DEVELOPMENT.md)
+DONE

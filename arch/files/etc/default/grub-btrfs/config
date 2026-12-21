@@ -1,0 +1,7 @@
+# GRUB lives on the EFI partition (/efi/grub), kernels in /boot on Btrfs.
+GRUB_BTRFS_SUBMENUNAME="Snapshots"
+GRUB_BTRFS_LIMIT="30"
+GRUB_BTRFS_GRUB_DIRNAME="/efi/grub"
+GRUB_BTRFS_BOOT_DIRNAME="/boot"
+# The running system isn't a snapshot; @before-rollback-* does get listed.
+GRUB_BTRFS_IGNORE_SPECIFIC_PATH=("@")
