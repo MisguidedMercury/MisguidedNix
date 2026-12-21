@@ -47,9 +47,7 @@ if [ ! -d /sys/firmware/efi ]; then
   exit 1
 fi
 
-export NIX_CONFIG="experimental-features = nix-command flakes
-extra-substituters = https://denial.cachix.org
-extra-trusted-public-keys = denial.cachix.org-1:wd8YTnvPmugFrtdMJWtR1XdVknR3/g2nmBJkT+vAruo="
+export NIX_CONFIG="experimental-features = nix-command flakes"
 
 echo "--> Reading the disk layout of ${HOST}..."
 DISK="$(nix eval --raw "${FLAKE}#nixosConfigurations.${HOST}.config.disko.devices.disk.main.device")"
@@ -87,10 +85,8 @@ fi
 disko --mode destroy,format,mount --yes-wipe-all-disks --flake "${FLAKE}#${HOST}"
 
 # 2. Install NixOS
-# The bootstrap variant has KDE Plasma instead of Denial: Denial's Flutter
-# engine isn't in its binary cache and can't be compiled on a live USB.
-echo "--> [2/3] Installing NixOS (${HOST}-bootstrap, with KDE Plasma for now)..."
-nixos-install --flake "${FLAKE}#${HOST}-bootstrap" --no-root-passwd
+echo "--> [2/3] Installing NixOS..."
+nixos-install --flake "${FLAKE}#${HOST}" --no-root-passwd
 
 # 3. Copy this repo into the new system so you can rebuild from it
 if [ -d "${FLAKE}" ]; then
@@ -106,13 +102,10 @@ fi
 
 echo "=================================================="
 echo " Done. Reboot and log in as ${USER_NAME} (password: the default; change it with passwd)."
-echo " You'll land in KDE Plasma. Then build the full system with Denial (this"
-echo " compiles Denial's Flutter engine: several hours, ~64 GiB of free space):"
-echo "   update      (alias for nh os switch)"
-echo " and choose Denial at the login screen after rebooting."
+echo " Pick \"Hyprland (uwsm-managed)\" at the login screen."
+echo " Rebuild later with: update   (alias for nh os switch)"
 if [ "${ENCRYPTED}" = "true" ]; then
   echo " Unlock with the TPM instead of the passphrase:"
   echo "   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/luks"
 fi
-echo " Then set up Denial development with: denial-setup"
 echo "=================================================="

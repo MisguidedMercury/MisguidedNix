@@ -1,7 +1,8 @@
 # MisguidedNix
 
 Hunter's NixOS configuration: one flake, two machines, on **nixos-unstable**
-with the **Denial** Wayland compositor.
+with **Hyprland** and the **Wayle** shell. Everything, including the desktop,
+theme and shell, is configured in Nix.
 
 | Host | Hardware | GPU module |
 | --- | --- | --- |
@@ -13,24 +14,30 @@ User `mercury`, repo at `~/Projects/MisguidedNix`.
 ## Layout
 
 ```
-flake.nix               inputs (nixpkgs unstable, home-manager, disko, denial, droidloom), hosts, installer, dev shells
+flake.nix               inputs (nixpkgs unstable, home-manager, disko, droidloom), hosts, installer, dev shell
 hosts/common/           shared system config
   base.nix              boot, locale, Nix (latest), nh, gc
   user.nix              the mercury account
-  denial.nix            Denial + Plugin Manager, Droidloom, greetd/tuigreet login, Denial cachix
-  desktop.nix           audio, Bluetooth, Steam, apps, default applications (Zed for text)
-  fonts.nix             only the fonts Denial uses
+  hyprland.nix          Hyprland (UWSM session), greetd/tuigreet login, hyprlock PAM, portals, power/Bluetooth
+  desktop.nix           audio, Steam, apps, default applications (Zed for text)
+  fonts.nix             Noto, Noto CJK, Noto Emoji, JetBrains Mono Nerd Font
   keyring.nix           GNOME Keyring + Seahorse for saved passwords and logins
-  development.nix       nix-ld for prebuilt toolchains (Flutter, Android SDK, Denial bootstrap)
+  development.nix       nix-ld for prebuilt toolchains (Flutter, Android SDK)
   disko.nix             shared disk layout (GPT, ESP, Btrfs subvolumes; optional LUKS)
 hosts/<Host>/           hardware-configuration.nix, GPU module, disko.nix (disk device)
 home/                   home-manager for mercury
   shell.nix             zsh + oh-my-zsh, Starship, aliases, eza/bat/zoxide/fzf/direnv
   git.nix               git identity, gh, keyring credential helper
-  zed.nix               Zed (default editor) with Rust, Dart/Flutter and Nix LSPs
+  zed.nix               Zed (default editor) with Rust, Dart/Flutter, Nix and Lua LSPs
   development.nix       rustup, Flutter, Android Studio, Nix tools
-  denial.nix            the `denial-setup` command
-shells/denial.nix       `nix develop .#denial`: Denial/Droidloom build environment
+  hyprland/
+    hyprland.nix        Hyprland user config + plugins (Lua config, files in lua/)
+    lua/                general, binds, window rules, plugin settings, theme loader
+    wayle.nix           Wayle bar, notifications, OSD, wallpaper engine
+    theming.nix         matugen templates, GTK/Qt, cursor, Kitty, Fuzzel, hyprlock
+    templates/          matugen templates (Hyprland, Kitty, GTK, Fuzzel, hyprlock colours)
+    services.nix        hypridle, polkit agent, clipboard history, udiskie, hyprsunset
+    apps.nix            wallpaper-pick, screenshots, colour picker, logout menu, emoji picker
 shells/flutter.nix      `nix develop .#flutter`: Flutter Linux desktop builds
 scripts/install.sh      the installer behind `nix run .#install`
 Wallpapers/             linked to ~/Pictures/Wallpapers
@@ -48,10 +55,9 @@ sudo nix --extra-experimental-features 'nix-command flakes' run .#install -- Mid
 ```
 
 The installer **wipes the disk** named in `hosts/<Host>/disko.nix`, installs
-the `<Host>-bootstrap` variant (KDE Plasma instead of Denial, see below),
-and copies this repo to
-`/home/mercury/Projects/MisguidedNix`. Log in as `mercury` with the default
-password and change it with `passwd`.
+the host and copies this repo to `/home/mercury/Projects/MisguidedNix`. At the
+login screen pick **Hyprland (uwsm-managed)**, log in as `mercury` with the
+default password and change it with `passwd`.
 
 Disks are not encrypted. To encrypt one (LUKS with TPM unlock), set
 `encrypt = true` in `hosts/<Host>/disko.nix` before installing.
@@ -65,26 +71,44 @@ Disks are not encrypted. To encrypt one (LUKS with TPM unlock), set
 | `rebuild-test` / `rebuild-boot` | try a build / apply it at next boot |
 | `cleanup` | keep the last 5 generations, delete the rest |
 | `nixcfg` / `nixedit` | cd into / open this repo in Zed |
-| `denial-restore` | `denialctl ui restore`, back to the stock shell |
-| `dplug` | `denial-plugins` |
+| `hypr-reload` / `hypr-log` | reload Hyprland / its session log |
+| `wayle-restart` / `wayle-log` | restart Wayle / its log |
+| `wall` / `wall-next` | pick a wallpaper / next wallpaper |
 
-## Denial development in Zed
+## Desktop
 
-```sh
-denial-setup          # add --fork to fork each repo to your GitHub account
-zeditor ~/Projects/Denial/denial
-```
+**Keys** (`SUPER` is the Windows key; all in `home/hyprland/lua/binds.lua`)
 
-`denial-setup` clones `denial`, `denial-plugins`, `denial-apps` and `droidloom`
-into `~/Projects/Denial`, and adds a git-ignored `.envrc` (`use flake
-~/Projects/MisguidedNix#denial`). Zed loads it through direnv, so rust-analyzer
-and the terminal see Denial's toolchain (rustup reads its `rust-toolchain.toml`)
-and native libraries. Flutter 3.50 from nixpkgs matches Denial's pinned Flutter
-generation, so the Dart language server works on the shell and plugins.
+| Keys | Does |
+| --- | --- |
+| `SUPER + Return` / `E` / `B` / `Z` | Kitty / Files / Firefox / Zed |
+| `SUPER + Space` | app launcher (Fuzzel) |
+| `SUPER + C` / `SUPER + .` | clipboard history / emoji picker |
+| `SUPER + Q` / `V` / `F` / `SHIFT + F` | close / float / fullscreen / maximize |
+| `SUPER + Tab` | workspace overview (Hyprspace plugin) |
+| `SUPER + arrows` (`+ SHIFT` / `+ CTRL`) | focus (move / resize) windows |
+| `SUPER + 1..0` (`+ SHIFT`) | go to (move window to) workspace |
+| `SUPER + S` | scratchpad |
+| `SUPER + W` / `SHIFT + W` | pick wallpaper / next wallpaper |
+| `SUPER + ,` | Wayle settings |
+| `SUPER + SHIFT + C` | colour picker |
+| `Print` / `SHIFT + Print` / `SUPER + Print` | region (annotate in Satty) / screen / window screenshot |
+| `SUPER + L` / `SUPER + Esc` / `SUPER + SHIFT + Esc` | lock / logout menu / leave Hyprland |
 
-Denial doesn't take pull requests: contributions are GitHub issues, and work on
-a fork is linked from an issue as a finding. Plugins are the other way to build
-on Denial (`denial-plugins`, see `docs/PLUGIN_DEVELOPMENT.md` in the Denial repo).
+**Theming follows the wallpaper.** Changing the wallpaper (`SUPER + W`, Wayle's
+settings, or `wayle wallpaper set <file>`) makes Wayle run matugen, which
+recolours Wayle, Hyprland borders and the overview, Kitty, GTK 3/4 apps,
+Fuzzel and the lock screen. To change what gets coloured, edit
+`home/hyprland/templates/` and `theming.nix`.
+
+**Settings live in Nix.** Wayle's defaults are in `home/hyprland/wayle.nix`.
+Anything changed in Wayle's settings window is saved to
+`~/.config/wayle/runtime.toml` and overrides the Nix file; copy settings you
+want to keep into `wayle.nix` and delete `runtime.toml`.
+
+**Plugins.** Hyprspace (overview) and dynamic cursors are on. Every Hyprland
+plugin in nixpkgs is listed in `home/hyprland/hyprland.nix`; uncomment one,
+add its settings to `lua/plugins.lua`, and run `update`.
 
 ## Notes
 
@@ -95,10 +119,5 @@ on Denial (`denial-plugins`, see `docs/PLUGIN_DEVELOPMENT.md` in the Denial repo
 - **Intel Arc (Malenia, B570):** Battlemage on the `xe` driver.
 - **Droidloom:** Google Play is off. Set `programs.droidloom.gapps = true`
   before Android first starts if you want it.
-- **Building Denial:** `denial.cachix.org` currently has no prebuilt Flutter
-  engine for recent Denial releases, so the first build compiles it (hours,
-  about 64 GiB of free space). That's why fresh installs boot the
-  `<Host>-bootstrap` variant with KDE Plasma; run `update` once on the
-  installed system to build and switch to Denial, then pick Denial at login.
 - **stateVersion** is `26.11` because hosts are installed fresh with the
   installer. Don't change it on an installed machine.

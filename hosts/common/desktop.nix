@@ -11,16 +11,11 @@
     alsa.support32Bit = true;
     pulse.enable = true;
   };
-  hardware.bluetooth.enable = true;
-
-  # Denial's Settings reads these for battery and power-profile controls.
-  services.upower.enable = true;
-  services.power-profiles-daemon.enable = true;
 
   programs.steam.enable = true;
 
   # Zed opens text and source files system-wide. This is /etc/xdg/mimeapps.list,
-  # so the Denial "Default applications" plugin can still override it per user.
+  # so anything you pick with "Open with" per user still wins.
   xdg.mime.defaultApplications =
     let
       zed = "dev.zed.Zed.desktop";
@@ -58,9 +53,13 @@
     mediawriter # Fedora Media Writer (replaces Popsicle)
     firefox
 
-    # Desktop basics COSMIC used to provide
-    kitty # Denial themes Kitty's glass opacity (Settings -> Appearance -> Theme)
-    nautilus
-    loupe
+    # Desktop apps
+    nautilus # files
+    loupe # images
+    mpv # video
+    file-roller # archives
+    gnome-calculator
+    pavucontrol # audio devices
+    networkmanagerapplet # nm-connection-editor for VPNs / advanced network settings
   ];
 }

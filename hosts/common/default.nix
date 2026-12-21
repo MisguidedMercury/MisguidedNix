@@ -5,7 +5,7 @@
   imports = [
     ./base.nix
     ./user.nix
-    ./denial.nix
+    ./hyprland.nix
     ./desktop.nix
     ./fonts.nix
     ./keyring.nix

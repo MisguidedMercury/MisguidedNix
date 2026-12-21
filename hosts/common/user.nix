@@ -10,7 +10,7 @@
       "video"
       "render"
       "input"
-      "i2c" # Denial's DDC monitor brightness controls
+      "i2c" # ddcutil: external monitor brightness
       "kvm" # Android emulator for Flutter
       "adbusers"
     ];

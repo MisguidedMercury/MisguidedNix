@@ -1,5 +1,4 @@
-# Zed: default editor, set up for Rust, Flutter/Dart and Nix, and for working
-# on Denial (Rust compositor + Dart/Flutter shell and plugins).
+# Zed: default editor, set up for Rust, Flutter/Dart and Nix.
 {
   pkgs,
   lib,
@@ -16,7 +15,8 @@
       "nix"
       "dart" # Dart/Flutter language server (uses the `dart` from Flutter)
       "toml"
-      "basher" # bash: Denial's tools/ are shell scripts
+      "basher" # bash scripts
+      "lua" # Hyprland's config is Lua
       "git-firefly"
       "make"
     ];
@@ -25,6 +25,7 @@
     # its own (those don't run on NixOS without nix-ld).
     extraPackages = with pkgs; [
       rust-analyzer
+      lua-language-server # Hyprland config (~/.config/hypr/*.lua)
       nixd
       nil
       nixfmt
@@ -63,7 +64,7 @@
         font_family = "JetBrainsMono Nerd Font";
       };
 
-      # Loads each project's .envrc (nix-direnv), so the Denial dev shell's
+      # Loads each project's .envrc (nix-direnv), so a project's dev shell
       # libraries are visible to rust-analyzer and the terminal.
       load_direnv = "shell_hook";
 
