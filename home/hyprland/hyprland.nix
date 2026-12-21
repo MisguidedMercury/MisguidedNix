@@ -2,10 +2,20 @@
 # files below are written to ~/.config/hypr/*.lua and loaded in name order.
 # Colours come from ~/.config/hypr/theme.lua, which matugen rewrites every
 # time the wallpaper changes (see theming.nix).
-{ pkgs, ... }:
+{ pkgs, osConfig, ... }:
 
 let
   plugins = pkgs.hyprlandPlugins;
+
+  # Display scale per host. Below 1 makes everything smaller, above 1 bigger;
+  # "auto" lets Hyprland pick from the screen's size and resolution.
+  # Pick a scale that divides the resolution evenly (1920x1080: 0.75, 1, 1.25,
+  # 1.5; 2560x1440: 1, 1.25, 1.6) or Hyprland rounds it to the nearest one.
+  displayScale =
+    {
+      Midra = "0.75";
+    }
+    .${osConfig.networking.hostName} or ''"auto"'';
 in
 {
   wayland.windowManager.hyprland = {
@@ -29,6 +39,10 @@ in
 
     extraLuaFiles = {
       "00-theme" = ./lua/theme.lua;
+      "05-monitors" = pkgs.writeText "monitors.lua" ''
+        -- Generated from displayScale in home/hyprland/hyprland.nix.
+        hl.monitor({ output = "", mode = "preferred", position = "auto", scale = ${displayScale} })
+      '';
       "10-general" = ./lua/general.lua;
       "20-plugins" = ./lua/plugins.lua;
       "30-binds" = ./lua/binds.lua;

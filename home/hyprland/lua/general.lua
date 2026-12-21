@@ -1,7 +1,6 @@
 local theme = require("00-theme")
 
--- Every monitor at its preferred mode; set per-monitor scale/position here.
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- Monitor mode and scale are per host: see displayScale in ../hyprland.nix.
 
 hl.config({
   general = {
