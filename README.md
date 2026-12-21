@@ -47,7 +47,8 @@ lsblk                                   # check the disk in hosts/<Host>/disko.n
 sudo nix --extra-experimental-features 'nix-command flakes' run .#install -- Midra   # or Malenia
 ```
 
-The installer **wipes the disk** named in `hosts/<Host>/disko.nix`, installs,
+The installer **wipes the disk** named in `hosts/<Host>/disko.nix`, installs
+the `<Host>-bootstrap` variant (KDE Plasma instead of Denial, see below),
 and copies this repo to
 `/home/mercury/Projects/MisguidedNix`. Log in as `mercury` with the default
 password and change it with `passwd`.
@@ -94,7 +95,10 @@ on Denial (`denial-plugins`, see `docs/PLUGIN_DEVELOPMENT.md` in the Denial repo
 - **Intel Arc (Malenia, B570):** Battlemage on the `xe` driver.
 - **Droidloom:** Google Play is off. Set `programs.droidloom.gapps = true`
   before Android first starts if you want it.
-- **Denial cache:** Denial comes prebuilt from `denial.cachix.org`; without
-  it a build needs about 64 GiB of free space.
+- **Building Denial:** `denial.cachix.org` currently has no prebuilt Flutter
+  engine for recent Denial releases, so the first build compiles it (hours,
+  about 64 GiB of free space). That's why fresh installs boot the
+  `<Host>-bootstrap` variant with KDE Plasma; run `update` once on the
+  installed system to build and switch to Denial, then pick Denial at login.
 - **stateVersion** is `26.11` because hosts are installed fresh with the
   installer. Don't change it on an installed machine.

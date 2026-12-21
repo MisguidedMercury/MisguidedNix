@@ -46,7 +46,7 @@
       flakePath = "/home/${username}/Projects/MisguidedNix";
 
       mkHost =
-        hostName:
+        hostName: extraModules:
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs username flakePath; };
@@ -66,13 +66,21 @@
               home-manager.extraSpecialArgs = { inherit inputs username flakePath; };
               home-manager.users.${username} = import ./home;
             }
-          ];
+          ]
+          ++ extraModules;
         };
     in
     {
       nixosConfigurations = {
-        Midra = mkHost "Midra"; # Intel + RTX 3050 Ti laptop (formerly Radahn)
-        Malenia = mkHost "Malenia"; # AMD CPU + Intel Arc B570
+        Midra = mkHost "Midra" [ ]; # Intel + RTX 3050 Ti laptop (formerly Radahn)
+        Malenia = mkHost "Malenia" [ ]; # AMD CPU + Intel Arc B570
+
+        # What the installer puts on a fresh disk: the same hosts with KDE
+        # Plasma instead of Denial, so nothing needs compiling from the live
+        # USB. After first boot, `update` switches to the full host above
+        # (same hostname) and builds Denial on the installed disk.
+        Midra-bootstrap = mkHost "Midra" [ { misguided.denial.enable = false; } ];
+        Malenia-bootstrap = mkHost "Malenia" [ { misguided.denial.enable = false; } ];
       };
 
       # `sudo nix run .#install -- <Host>` from the NixOS live ISO.
