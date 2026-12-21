@@ -1,9 +1,9 @@
-# Fonts:
-# - Noto Sans / Serif: interface font for GTK, Qt and Wayle
-# - Noto Sans CJK: Chinese / Japanese / Korean text
-# - Noto Color Emoji: emoji everywhere
-# - JetBrains Mono Nerd Font: terminal, Zed and the icon glyphs oh-my-zsh,
-#   Starship and the Wayle bar use
+# Only what Denial and the tools here use:
+# - Noto Sans: Denial's interface font (its Flutter shell asks fontconfig for it)
+# - Source Han Sans: Denial's CJK fallback (added by Denial's own module)
+# - Noto Color Emoji: Denial depends on it for emoji
+# - JetBrains Mono Nerd Font: the font Denial's SDK ships for monospace, with
+#   the icon glyphs oh-my-zsh/starship use; Zed and Kitty use it too
 { pkgs, ... }:
 
 {
@@ -13,7 +13,6 @@
 
     packages = with pkgs; [
       noto-fonts
-      noto-fonts-cjk-sans
       noto-fonts-color-emoji
       nerd-fonts.jetbrains-mono
     ];

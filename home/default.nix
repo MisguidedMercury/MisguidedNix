@@ -6,7 +6,7 @@
     ./git.nix
     ./zed.nix
     ./development.nix
-    ./hyprland
+    ./denial.nix
   ];
 
   home.username = username;

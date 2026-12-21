@@ -20,7 +20,7 @@
     # the same 620.x; `beta` lags behind it).
     package = config.boot.kernelPackages.nvidiaPackages.latest;
 
-    # Required for any Wayland compositor.
+    # Required for any Wayland compositor, Denial included.
     modesetting.enable = true;
 
     # RTX 3050 Ti Laptop (Ampere): NVIDIA's open kernel modules are the

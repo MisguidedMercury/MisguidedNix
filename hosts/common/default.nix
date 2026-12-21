@@ -5,8 +5,8 @@
   imports = [
     ./base.nix
     ./user.nix
-    ./hyprland.nix
-    ./greeter.nix
+    ./denial.nix
+    ./build-cache.nix
     ./desktop.nix
     ./fonts.nix
     ./keyring.nix

@@ -3,13 +3,13 @@
 
 {
   home.packages = with pkgs; [
-    # Rust (rustup reads each project's rust-toolchain.toml)
+    # Rust (rustup reads each project's rust-toolchain.toml, e.g. Denial's 1.98)
     rustup
     clang
     mold
     pkg-config
 
-    # Flutter / Dart
+    # Flutter / Dart (Flutter 3.50 matches Denial's pinned Flutter generation)
     flutter
     android-studio # Android SDK manager + emulator for Flutter mobile targets
     android-tools # adb / fastboot

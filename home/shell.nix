@@ -72,13 +72,11 @@
       frun = "flutter run";
       fclean = "flutter clean && flutter pub get";
 
-      # Hyprland / Wayle
-      hypr-reload = "hyprctl reload";
-      hypr-log = "journalctl --user -b -u wayland-wm@hyprland.desktop.service";
-      wayle-restart = "systemctl --user restart wayle";
-      wayle-log = "journalctl --user -u wayle -f";
-      wall = "wallpaper-pick";
-      wall-next = "wayle wallpaper next";
+      # Denial
+      dctl = "denialctl";
+      denial-restore = "denialctl ui restore"; # back to the packaged shell if Settings won't open
+      dplug = "denial-plugins";
+      denial-dev = "cd ~/Projects/Denial";
 
       # Misc
       projects = "cd ~/Projects";
