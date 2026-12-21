@@ -5,7 +5,8 @@
   imports = [
     ./base.nix
     ./user.nix
-    ./denial.nix
+    ./mango.nix
+    ./greeter.nix
     ./build-cache.nix
     ./desktop.nix
     ./fonts.nix

@@ -1,6 +1,6 @@
-# Build sharing: Midra compiles Denial (and everything else) once and serves
-# its Nix store as a binary cache; Malenia downloads from it instead of
-# compiling.
+# Build sharing: Midra builds whatever isn't in cache.nixos.org (the pinned
+# Mango, the NVIDIA driver, anything you add) and serves its Nix store as a
+# binary cache; Malenia downloads from it instead of compiling.
 #
 #   Midra    runs Harmonia on port 5000. Its signing key is generated on
 #            first boot at /var/lib/harmonia-key/. Copy the public half into
@@ -34,8 +34,7 @@ lib.mkMerge [
       };
     };
 
-    # Compressed swap in RAM, so big builds (Denial's Flutter engine) don't
-    # run out of memory as easily.
+    # Compressed swap in RAM, so big builds don't run out of memory as easily.
     zramSwap = {
       enable = true;
       memoryPercent = 50;
@@ -66,19 +65,6 @@ lib.mkMerge [
     networking.firewall.allowedTCPPorts = [ 5000 ];
 
     environment.systemPackages = [
-      # First Denial build: half the cores and one job at a time, so the
-      # Flutter engine compile doesn't exhaust RAM. Applies at next boot.
-      (pkgs.writeShellApplication {
-        name = "denial-build";
-        text = ''
-          cores=$(( $(nproc) / 2 ))
-          [ "$cores" -ge 1 ] || cores=1
-          echo "Building Midra with Denial on $cores cores (this takes hours)..."
-          sudo nixos-rebuild boot --flake "''${1:-$HOME/Projects/MisguidedNix}#Midra" \
-            --max-jobs 1 --cores "$cores" -L
-          echo "Done. Reboot and pick Denial at the login screen."
-        '';
-      })
       # Copy the cache's public key into the repo so Malenia trusts it.
       (pkgs.writeShellApplication {
         name = "cache-key-publish";

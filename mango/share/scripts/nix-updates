@@ -1,0 +1,38 @@
+#!/bin/sh
+# nix-updates — system updates, the Nix way. The flake's inputs (nixpkgs,
+# home-manager, disko) are pinned in flake.lock; an update moves the pins
+# and rebuilds.
+#   nix-updates count    how many inputs have moved upstream since flake.lock
+#   nix-updates list     those inputs, one a line
+#   nix-updates apply    update flake.lock and rebuild (nh shows the changes
+#                        and asks first), then wait for enter
+set -u
+FLAKE="${NH_FLAKE:-$HOME/Projects/MisguidedNix}"
+LOCK="$FLAKE/flake.lock"
+
+# the root's GitHub inputs: name owner repo branch locked-rev
+inputs() {
+    jq -r '.nodes as $n | $n.root.inputs | to_entries[] |
+        ($n[.value]) as $i | select($i.original.type == "github") |
+        [.key, $i.original.owner, $i.original.repo, ($i.original.ref // "HEAD"), $i.locked.rev] | @tsv' "$LOCK"
+}
+
+list() {
+    inputs | while IFS="$(printf '\t')" read -r name owner repo ref rev; do
+        case "$ref" in HEAD) want=HEAD ;; *) want="refs/heads/$ref" ;; esac
+        head=$(timeout 20 git ls-remote "https://github.com/$owner/$repo" "$want" 2>/dev/null | cut -f1 | head -n1)
+        [ -n "$head" ] && [ "$head" != "$rev" ] && echo "$name"
+    done
+}
+
+case "${1:-}" in
+    count) list | wc -l | tr -d ' ' ;;
+    list) list ;;
+    apply)
+        nh os switch --update --ask "$FLAKE"
+        qs -p "$(dirname "$(dirname "$(readlink -f "$0")")")/quickshell" ipc call updates check >/dev/null 2>&1
+        printf '\ndone - flake.lock changed in %s; commit it when you are happy.\npress enter to close ' "$FLAKE"
+        read -r _
+        ;;
+    *) echo "usage: nix-updates count | list | apply" >&2; exit 2 ;;
+esac

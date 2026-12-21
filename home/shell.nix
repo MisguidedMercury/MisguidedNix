@@ -72,11 +72,12 @@
       frun = "flutter run";
       fclean = "flutter clean && flutter pub get";
 
-      # Denial
-      dctl = "denialctl";
-      denial-restore = "denialctl ui restore"; # back to the packaged shell if Settings won't open
-      dplug = "denial-plugins";
-      denial-dev = "cd ~/Projects/Denial";
+      # MisguidedMango desktop
+      mango-check = "mango -p"; # check the Mango config for mistakes
+      mango-reload = "~/.local/share/mango/scripts/mango-reload";
+      bar-restart = "~/.local/share/mango/scripts/bar restart";
+      bar-log = "~/.local/share/mango/scripts/bar log";
+      mango-dev = "cd ${flakePath}/mango && zeditor .";
 
       # Misc
       projects = "cd ~/Projects";

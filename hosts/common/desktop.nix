@@ -11,16 +11,12 @@
     alsa.support32Bit = true;
     pulse.enable = true;
   };
-  hardware.bluetooth.enable = true;
-
-  # Denial's Settings reads these for battery and power-profile controls.
-  services.upower.enable = true;
-  services.power-profiles-daemon.enable = true;
 
   programs.steam.enable = true;
 
-  # Zed opens text and source files system-wide. This is /etc/xdg/mimeapps.list,
-  # so the Denial "Default applications" plugin can still override it per user.
+  # Zed opens text and source files system-wide (/etc/xdg/mimeapps.list; a
+  # per-user choice in ~/.config/mimeapps.list still wins). Thunar opens
+  # folders and Loupe images.
   xdg.mime.defaultApplications =
     let
       zed = "dev.zed.Zed.desktop";
@@ -41,7 +37,13 @@
       "application/toml" = zed;
       "application/x-yaml" = zed;
       "application/x-shellscript" = zed;
-      "inode/directory" = "org.gnome.Nautilus.desktop";
+      "inode/directory" = "thunar.desktop";
+      "image/png" = "org.gnome.Loupe.desktop";
+      "image/jpeg" = "org.gnome.Loupe.desktop";
+      "image/webp" = "org.gnome.Loupe.desktop";
+      "image/gif" = "org.gnome.Loupe.desktop";
+      "image/avif" = "org.gnome.Loupe.desktop";
+      "image/svg+xml" = "org.gnome.Loupe.desktop";
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
       "text/html" = "firefox.desktop";
@@ -58,9 +60,8 @@
     mediawriter # Fedora Media Writer (replaces Popsicle)
     firefox
 
-    # Desktop basics COSMIC used to provide
-    kitty # Denial themes Kitty's glass opacity (Settings -> Appearance -> Theme)
-    nautilus
-    loupe
+    # Desktop basics (Thunar comes from hosts/common/mango.nix)
+    kitty # terminal; MisguidedMango gives it its own config and colors
+    loupe # image viewer
   ];
 }

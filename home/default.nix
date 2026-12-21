@@ -6,7 +6,7 @@
     ./git.nix
     ./zed.nix
     ./development.nix
-    ./denial.nix
+    ./mango.nix
   ];
 
   home.username = username;

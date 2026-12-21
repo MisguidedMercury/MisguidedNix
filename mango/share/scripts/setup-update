@@ -1,0 +1,36 @@
+#!/bin/sh
+# setup-update — pull MisguidedNix (this desktop lives in it, under mango/)
+# and rebuild. Nothing here runs on its own: the command menu's "Pull
+# MisguidedNix" opens a terminal on it.
+#   setup-update          pull, rebuild (nh os switch), wait for enter
+#   setup-update check    say how far behind origin the repo is; exit 0 if behind
+#   setup-update offer    check, and ask y/N to update now
+set -u
+FLAKE="${NH_FLAKE:-$HOME/Projects/MisguidedNix}"
+
+check() {
+    timeout 20 git -C "$FLAKE" fetch -q 2>/dev/null || { echo "MisguidedNix: can't reach its remote"; return 1; }
+    n=$(git -C "$FLAKE" rev-list --count 'HEAD..@{upstream}' 2>/dev/null) || n=""
+    case "$n" in
+        ""|0) echo "MisguidedNix: up to date"; return 1 ;;
+        1)    echo "MisguidedNix: 1 commit to pull" ;;
+        *)    echo "MisguidedNix: $n commits to pull" ;;
+    esac
+}
+
+# a failure is said and returns, so the terminal stays open on it
+update() {
+    echo "$FLAKE: pulling"
+    git -C "$FLAKE" pull --ff-only \
+        || { echo "update failed: couldn't pull (git says why above; commit or stash local changes first)"; return 1; }
+    nh os switch "$FLAKE" || { echo "update failed: the rebuild stopped (see above)"; return 1; }
+}
+
+case "${1:-}" in
+    check) check ;;
+    offer) check || exit 0
+           printf 'update it now? [y/N] '; read -r a
+           case "$a" in y|Y) update ;; esac ;;
+    "")    update && printf '\ndone' ; printf '\npress enter to close '; read -r _ ;;
+    *)     echo "usage: setup-update [check|offer]"; exit 2 ;;
+esac

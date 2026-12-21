@@ -1,8 +1,0 @@
-# Read by PAM at login, for the desktop and terminals alike. No shell syntax here.
-EDITOR="zeditor --wait"
-VISUAL="zeditor --wait"
-ELECTRON_OZONE_PLATFORM_HINT=wayland
-LIBVA_DRIVER_NAME=iHD
-ANDROID_HOME=/home/mercury/Android/Sdk
-CHROME_EXECUTABLE=/usr/bin/chromium
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk

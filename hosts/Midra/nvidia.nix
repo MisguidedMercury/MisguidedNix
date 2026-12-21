@@ -20,7 +20,7 @@
     # the same 620.x; `beta` lags behind it).
     package = config.boot.kernelPackages.nvidiaPackages.latest;
 
-    # Required for any Wayland compositor, Denial included.
+    # Required for any Wayland compositor, Mango included.
     modesetting.enable = true;
 
     # RTX 3050 Ti Laptop (Ampere): NVIDIA's open kernel modules are the
@@ -61,8 +61,7 @@
     vpl-gpu-rt
   ];
 
-  # Droidloom needs the nvidia-drm module and the NVIDIA Vulkan driver, which
-  # the settings above provide; its NixOS module adds its dma-heap helper.
+  # NVIDIA framebuffer console through nvidia-drm.
   boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
 
   # The session runs on the Intel iGPU, so no global GBM/GLX overrides here.

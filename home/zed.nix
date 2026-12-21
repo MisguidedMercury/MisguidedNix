@@ -1,5 +1,5 @@
 # Zed: default editor, set up for Rust, Flutter/Dart and Nix, and for working
-# on Denial (Rust compositor + Dart/Flutter shell and plugins).
+# on the MisguidedMango desktop shell (Quickshell QML + shell scripts).
 {
   pkgs,
   lib,
@@ -16,7 +16,8 @@
       "nix"
       "dart" # Dart/Flutter language server (uses the `dart` from Flutter)
       "toml"
-      "basher" # bash: Denial's tools/ are shell scripts
+      "basher" # bash: the desktop's scripts (mango/share/scripts)
+      "qml" # Quickshell's QML, served by qmlls
       "git-firefly"
       "make"
     ];
@@ -36,6 +37,7 @@
       yaml-language-server
       vscode-langservers-extracted # JSON
       lldb # Rust debugging (CodeLLDB)
+      qt6.qtdeclarative # qmlls / qmlformat for QML
     ];
 
     # Zed can still change settings from its UI; these are the starting point.
@@ -63,8 +65,9 @@
         font_family = "JetBrainsMono Nerd Font";
       };
 
-      # Loads each project's .envrc (nix-direnv), so the Denial dev shell's
-      # libraries are visible to rust-analyzer and the terminal.
+      # Loads each project's .envrc (nix-direnv), so a dev shell's tools and
+      # libraries (mango/.envrc: Quickshell, QML_IMPORT_PATH) reach the
+      # language servers and the terminal.
       load_direnv = "shell_hook";
 
       format_on_save = "on";
@@ -92,7 +95,11 @@
           language_servers = [ "dart" ];
         };
         "Shell Script" = {
-          tab_size = 2;
+          tab_size = 4;
+        };
+        QML = {
+          tab_size = 4;
+          language_servers = [ "qmlls" ];
         };
       };
 
@@ -115,6 +122,12 @@
               home-manager.expr = "(builtins.getFlake \"${flakePath}\").nixosConfigurations.Midra.options.home-manager.users.type.getSubOptions []";
             };
           };
+        };
+        # -E: take import paths from QML_IMPORT_PATH (set by mango/.envrc);
+        # Quickshell also writes .qmlls.ini beside its shell.qml.
+        qmlls.binary = {
+          path = "${pkgs.qt6.qtdeclarative}/bin/qmlls";
+          arguments = [ "-E" ];
         };
         dart.settings = {
           lineLength = 80;
