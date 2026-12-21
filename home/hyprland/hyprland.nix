@@ -9,11 +9,12 @@ let
 
   # Display scale per host. Below 1 makes everything smaller, above 1 bigger;
   # "auto" lets Hyprland pick from the screen's size and resolution.
-  # Pick a scale that divides the resolution evenly (1920x1080: 0.75, 1, 1.25,
-  # 1.5; 2560x1440: 1, 1.25, 1.6) or Hyprland rounds it to the nearest one.
+  # Pick a scale that divides the resolution evenly (1920x1080: 0.75, 0.8,
+  # 0.9375, 1, 1.25, 1.5; 2560x1440: 1, 1.25, 1.6) or Hyprland rounds it to
+  # the nearest one.
   displayScale =
     {
-      Midra = "0.75";
+      Midra = "0.8"; # 1080p laptop panel: 1.0 felt huge, 0.75 too small
     }
     .${osConfig.networking.hostName} or ''"auto"'';
 in
@@ -41,7 +42,8 @@ in
       "00-theme" = ./lua/theme.lua;
       "05-monitors" = pkgs.writeText "monitors.lua" ''
         -- Generated from displayScale in home/hyprland/hyprland.nix.
-        hl.monitor({ output = "", mode = "preferred", position = "auto", scale = ${displayScale} })
+        -- "highrr": highest refresh rate at native resolution (120/165 Hz).
+        hl.monitor({ output = "", mode = "highrr", position = "auto", scale = ${displayScale} })
       '';
       "10-general" = ./lua/general.lua;
       "20-plugins" = ./lua/plugins.lua;
