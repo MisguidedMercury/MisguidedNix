@@ -1,4 +1,4 @@
-# Malenia: AMD CPU + Intel Arc GPU.
+# Malenia: AMD CPU + Intel Arc B570.
 { ... }:
 
 {

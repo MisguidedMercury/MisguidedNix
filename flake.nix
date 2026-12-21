@@ -27,10 +27,6 @@
 
     droidloom.url = "github:denialwm/droidloom/nixos";
     droidloom.inputs.nixpkgs.follows = "nixpkgs";
-
-    # UpaAOD, the Denial virtual pet. Built from source in pkgs/upaaod.nix.
-    upaaod.url = "github:denialwm/upaaod";
-    upaaod.flake = false;
   };
 
   outputs =
@@ -75,8 +71,8 @@
     in
     {
       nixosConfigurations = {
-        Midra = mkHost "Midra"; # Intel CPU + NVIDIA GPU (formerly Radahn)
-        Malenia = mkHost "Malenia"; # AMD CPU + Intel Arc GPU
+        Midra = mkHost "Midra"; # Intel + RTX 3050 Ti laptop (formerly Radahn)
+        Malenia = mkHost "Malenia"; # AMD CPU + Intel Arc B570
       };
 
       # `sudo nix run .#install -- <Host>` from the NixOS live ISO.
@@ -92,7 +88,6 @@
           ];
           text = builtins.readFile ./scripts/install.sh;
         };
-        upaaod = pkgs.callPackage ./pkgs/upaaod.nix { src = inputs.upaaod; };
       };
 
       apps.${system}.install = {

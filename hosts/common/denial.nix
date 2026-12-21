@@ -2,7 +2,6 @@
 {
   config,
   pkgs,
-  inputs,
   ...
 }:
 
@@ -47,8 +46,6 @@
   };
 
   environment.systemPackages = [
-    # Denial's virtual pet; `upaaod` opens it.
-    (pkgs.callPackage ../../pkgs/upaaod.nix { src = inputs.upaaod; })
     pkgs.wl-clipboard
   ];
 

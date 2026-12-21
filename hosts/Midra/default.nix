@@ -1,4 +1,4 @@
-# Midra (formerly Radahn): Intel CPU + NVIDIA GPU.
+# Midra (formerly Radahn): Intel CPU + iGPU, NVIDIA RTX 3050 Ti Laptop GPU.
 { ... }:
 
 {

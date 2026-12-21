@@ -1,8 +1,8 @@
 # Disk layout shared by Midra and Malenia. Each host's disko.nix calls this:
 #
-#   import ../common/disko.nix { device = "/dev/nvme0n1"; encrypt = true; }
+#   import ../common/disko.nix { device = "/dev/nvme0n1"; encrypt = false; }
 #
-# GPT: 1 GiB EFI system partition + the rest as Btrfs (optionally inside LUKS)
+# GPT: 1 GiB EFI system partition + the rest as Btrfs (LUKS only if encrypt = true)
 # with subvolumes @, @home, @nix and @swap.
 #
 # Encrypted installs ask for a LUKS passphrase while formatting. After the
@@ -15,7 +15,7 @@
 # (`sudo nix run .#install -- <Host>` wipes the disk).
 {
   device,
-  encrypt ? true,
+  encrypt ? false,
   swapSize ? "8G",
 }:
 { lib, ... }:

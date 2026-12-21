@@ -188,24 +188,7 @@
         "disko": "disko",
         "droidloom": "droidloom",
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs_2",
-        "upaaod": "upaaod"
-      }
-    },
-    "upaaod": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797803121,
-        "narHash": "sha256-08nUKmOKUnJwSc5siyAqdzbCo1MUsa9MwmsvhtfiQCw=",
-        "owner": "denialwm",
-        "repo": "upaaod",
-        "rev": "44279375bc862463860361d9db66c5bc53646e53",
-        "type": "github"
-      },
-      "original": {
-        "owner": "denialwm",
-        "repo": "upaaod",
-        "type": "github"
+        "nixpkgs": "nixpkgs_2"
       }
     }
   },

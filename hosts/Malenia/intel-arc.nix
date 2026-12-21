@@ -1,15 +1,7 @@
-# Intel Arc on Malenia, updated for current kernels (7.3) and Mesa.
-{ pkgs, lib, ... }:
+# Intel Arc B570 (Battlemage) on Malenia. Battlemage only runs on the `xe`
+# kernel driver, which kernel 7.3 binds to it by default.
+{ pkgs, ... }:
 
-let
-  # Alchemist (A380/A580/A750/A770) works on either driver; i915 is the
-  # kernel's default for it. Battlemage (B570/B580) and newer only run on
-  # `xe`. Set this to "xe" on Battlemage, or to try xe on Alchemist.
-  driver = "i915";
-  # PCI device ID for forcing xe on Alchemist: `lspci -nn | grep -i vga`,
-  # the 4 hex digits after 8086: (e.g. 56a0 for an A770).
-  deviceId = "";
-in
 {
   services.xserver.videoDrivers = [ "modesetting" ];
 
@@ -26,14 +18,8 @@ in
 
   environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
-  boot.initrd.kernelModules = [ driver ];
-
-  # GuC/HuC submission is already the default on Arc, so the old
-  # `i915.enable_guc=3` flag is gone.
-  boot.kernelParams = lib.optionals (driver == "xe" && deviceId != "") [
-    "i915.force_probe=!${deviceId}"
-    "xe.force_probe=${deviceId}"
-  ];
+  # Load xe early so the display comes up in the initrd.
+  boot.initrd.kernelModules = [ "xe" ];
 
   # `intel_gpu_top` without root.
   hardware.intel-gpu-tools.enable = true;
