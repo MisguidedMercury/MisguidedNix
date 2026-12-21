@@ -8,6 +8,8 @@ with the **Denial** Wayland compositor.
 | `Midra` (formerly Radahn) | Intel CPU + RTX 3050 Ti Laptop | `hosts/Midra/nvidia.nix` |
 | `Malenia` | AMD CPU + Intel Arc B570 | `hosts/Malenia/intel-arc.nix` |
 
+The same setup for Arch Linux, with decman, is in [`arch/`](arch/README.md).
+
 User `mercury`, repo at `~/Projects/MisguidedNix`.
 
 ## Layout
@@ -35,6 +37,7 @@ shells/denial.nix       `nix develop .#denial`: Denial/Droidloom build environme
 shells/flutter.nix      `nix develop .#flutter`: Flutter Linux desktop builds
 scripts/install.sh      the installer behind `nix run .#install`
 Wallpapers/             linked to ~/Pictures/Wallpapers
+arch/                   the same two machines on Arch Linux (decman)
 ```
 
 ## Installing a host

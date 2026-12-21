@@ -1,0 +1,20 @@
+[user]
+	name = MisguidedMercury
+	email = hxnterwelch@icloud.com
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[push]
+	autoSetupRemote = true
+[core]
+	editor = zeditor --wait
+# Logins for other remotes are saved in GNOME Keyring; GitHub's come from gh.
+[credential]
+	helper = /usr/lib/git-core/git-credential-libsecret
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
