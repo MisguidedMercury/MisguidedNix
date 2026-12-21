@@ -1,7 +1,7 @@
 # Hyprland (system side): the compositor, its login, portals and the system
 # services the Wayle shell reads from. The look, keybinds, Wayle, plugins and
 # theming are per-user, in home/hyprland/.
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   programs.hyprland = {
@@ -13,21 +13,7 @@
     xwayland.enable = true;
   };
 
-  # Login: greetd + tuigreet, which lists "Hyprland (uwsm-managed)".
-  services.greetd = {
-    enable = true;
-    settings.default_session = {
-      user = "greeter";
-      command = builtins.concatStringsSep " " [
-        "${pkgs.tuigreet}/bin/tuigreet"
-        "--time"
-        "--asterisks"
-        "--remember"
-        "--remember-session"
-        "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
-      ];
-    };
-  };
+  # Login screen: see greeter.nix (ReGreet).
 
   # Screen locker needs its own PAM entry.
   programs.hyprlock.enable = true;

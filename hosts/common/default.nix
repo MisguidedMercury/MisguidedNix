@@ -6,6 +6,7 @@
     ./base.nix
     ./user.nix
     ./hyprland.nix
+    ./greeter.nix
     ./desktop.nix
     ./fonts.nix
     ./keyring.nix

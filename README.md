@@ -18,7 +18,8 @@ flake.nix               inputs (nixpkgs unstable, home-manager, disko, droidloom
 hosts/common/           shared system config
   base.nix              boot, locale, Nix (latest), nh, gc
   user.nix              the mercury account
-  hyprland.nix          Hyprland (UWSM session), greetd/tuigreet login, hyprlock PAM, portals, power/Bluetooth
+  hyprland.nix          Hyprland (UWSM session), hyprlock PAM, portals, power/Bluetooth
+  greeter.nix           ReGreet login screen (dark, rounded; wallpaper from Wallpapers/greeter.jpg)
   desktop.nix           audio, Steam, apps, default applications (Zed for text)
   fonts.nix             Noto, Noto CJK, Noto Emoji, JetBrains Mono Nerd Font
   keyring.nix           GNOME Keyring + Seahorse for saved passwords and logins
@@ -56,7 +57,7 @@ sudo nix --extra-experimental-features 'nix-command flakes' run .#install -- Mid
 
 The installer **wipes the disk** named in `hosts/<Host>/disko.nix`, installs
 the host and copies this repo to `/home/mercury/Projects/MisguidedNix`. At the
-login screen pick **Hyprland (uwsm-managed)**, log in as `mercury` with the
+login screen pick **Hyprland (uwsm-managed)** (ReGreet remembers it), log in as `mercury` with the
 default password and change it with `passwd`.
 
 Disks are not encrypted. To encrypt one (LUKS with TPM unlock), set
