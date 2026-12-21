@@ -31,6 +31,7 @@ class Desktop(decman.Module):
             "kitty",
             "nautilus",
             "loupe",
+            "mediawriter",
             "fastfetch",
             "unzip",
             "unrar",
@@ -38,7 +39,7 @@ class Desktop(decman.Module):
 
     @aur.packages
     def aur_packages(self) -> set[str]:
-        return {"protonplus", "mediawriter"}
+        return {"protonplus"}
 
     @systemd.units
     def units(self) -> set[str]:

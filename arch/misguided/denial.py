@@ -34,7 +34,6 @@ class Denial(decman.Module):
     def files(self) -> dict[str, File]:
         return etc(
             "greetd/config.toml",
-            "tmpfiles.d/tuigreet.conf",
             "modules-load.d/i2c-dev.conf",
             "udev/rules.d/45-i2c.rules",
         )

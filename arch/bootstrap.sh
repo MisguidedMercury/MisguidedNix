@@ -38,6 +38,10 @@ fi
 echo "==> Applying the config"
 sudo decman --source "$ARCH_DIR/source.py"
 
+# The boot menu only gets its Snapshots entry if one exists when it's generated.
+sudo snapper -c root create --userdata important=yes --description "fresh install"
+sudo grub-mkconfig -o /efi/grub/grub.cfg
+
 echo
 echo "Done. Reboot and choose Denial at the login screen."
 echo "Then: gh auth login, and denial-setup if you work on Denial."
