@@ -35,6 +35,10 @@ in
     postPatch = (old.postPatch or "") + ''
       substituteInPlace src/config/preset.h \
         --replace-fail '"7", "8", "9",' '"7", "8", "9", "10", "11", "12",'
+      # ext-workspace keeps its own name list; without 10-12 mango asserts
+      # on a NULL workspace name at startup.
+      substituteInPlace src/ext-protocol/ext-workspace.h \
+        --replace-fail '"6", "7", "8", "9"};' '"6", "7", "8", "9", "10", "11", "12"};'
     '';
     passthru = (old.passthru or { }) // {
       scenefx = scenefx_0_4;
